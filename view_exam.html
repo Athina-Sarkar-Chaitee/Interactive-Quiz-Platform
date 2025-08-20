@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard - Interactive Quiz Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css">
+  <style>
+        .navbar.bg-purple .navbar-nav .nav-link.active,
+    .navbar.bg-purple .navbar-nav .nav-link[aria-current="page"] {
+      color: black !important;
+      background-color: #fff !important;
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+    body { overflow-x: hidden; }
+    .content { max-width: 1200px; margin: 0 auto; padding: 20px 15px 20px 200px; }
+    .stat-box { cursor: pointer; }
+    .table td, .table th, .card { word-break: break-word; }
+    .chart-container { height: 350px; }
+    .navbar { z-index: 1000; }
+    .stat-box:hover { transform: scale(1.02); transition: 0.2s; }
+    .btn-small { padding: 0.25rem 0.5rem; font-size: 0.8rem; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-purple">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Admin Panel</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link " href="admin.html"><i class="bi bi-house-fill me-2"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="create.html"><i class="bi bi-pencil-square me-2"></i>Create Test</a></li>
+          <li class="nav-item"><a class="nav-link active" href="view_exam.html"><i class="bi bi-journal-text me-2"></i>View Exams</a></li>
+          <li class="nav-item"><a class="nav-link" href="result.html"><i class="bi bi-bar-chart-line-fill me-2"></i>View Result</a></li>
+          <li class="nav-item"><a class="nav-link" href="manage_student.html"><i class="bi bi-person-lines-fill me-2"></i>Manage Student</a></li>
+          <li class="nav-item"><a class="nav-link" href="manage_teacher.html"><i class="bi bi-person-workspace me-2"></i>Manage Teacher</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin_profile.php"><i class="bi bi-person-circle me-2"></i>Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Log Out</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="content mt-4">
+    <h2 class="mb-4">All Exams</h2>
+    <div id="exam-list" class="row g-3">
+      <!-- Exam cards load here -->
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    function loadExams() {
+      fetch('view_exam.php')
+        .then(res => res.json())
+        .then(data => {
+          const container = document.getElementById('exam-list');
+          container.innerHTML = '';
+          data.forEach(exam => {
+            const card = `
+              <div class="col-md-4">
+                <div class="card exam-card">
+                  <div class="card-body">
+                    <h5 class="card-title">${exam.title}</h5>
+                    <p class="card-text">Total Questions: ${exam.total_questions}</p>
+                    <p class="card-text">Duration: ${exam.duration_minutes} mins</p>
+                    <p class="text-muted">Created: ${exam.created_at}</p>
+                    <div class="mt-2">
+                      <button class="btn btn-primary btn-small me-2" onclick="editExam(${exam.exam_id})"><i class="bi bi-pencil-fill"></i> Edit</button>
+                      <button class="btn btn-danger btn-small" onclick="deleteExam(${exam.exam_id})"><i class="bi bi-trash-fill"></i> Delete</button>
+                      <button class="btn btn-secondary btn-small mt-1" onclick="viewQuestions(${exam.exam_id})"><i class="bi bi-eye-fill"></i> View</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+            container.innerHTML += card;
+          });
+        });
+    }
+
+    function viewQuestions(examId) {
+      window.location.href = `view_question.html?exam_id=${examId}`;
+    }
+
+function deleteExam(examId) {
+  if(confirm('Are you sure you want to delete this exam?')) {
+    fetch(`exam_action.php?action=delete&exam_id=${examId}`)
+      .then(res => res.json())
+      .then(data => {
+        if(data.success) {
+          alert('Exam deleted successfully!');
+          loadExams();
+        } else {
+          alert('Error: ' + data.message);
+        }
+      });
+  }
+}
+
+function editExam(examId) {
+  
+  window.location.href = `edit_exam.html?exam_id=${examId}`;
+}
+
+
+    loadExams();
+  </script>
+</body>
+</html>

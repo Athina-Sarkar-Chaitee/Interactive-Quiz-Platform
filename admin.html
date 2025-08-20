@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Admin Dashboard - Interactive Quiz Portal</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    body {
+      overflow-x: hidden; 
+    }
+
+    .content {
+      max-width: 1200px;  
+      margin: 0 auto;
+      padding: 20px 15px 20px 200px; 
+    }
+
+    .stat-box {
+      cursor: pointer;
+    }
+
+    .table td, .table th, .card {
+      word-break: break-word; 
+    }
+    .chart-container {
+      height: 350px; 
+    }
+
+    .navbar {
+      z-index: 1000;
+    }
+
+    .stat-box:hover {
+      transform: scale(1.02);
+      transition: 0.2s;
+    }
+
+    
+    .navbar.bg-purple .navbar-nav .nav-link.active,
+    .navbar.bg-purple .navbar-nav .nav-link[aria-current="page"] {
+      color: black !important;
+      background-color: #fff !important;
+      border-radius: 6px;
+      padding: 5px 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-purple">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="#">Admin Panel</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link active" href="admin.html"><i class="bi bi-house-fill me-2"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="create.html"><i class="bi bi-pencil-square me-2"></i>Create Test</a></li>
+          <li class="nav-item"><a class="nav-link" href="view_exam.html"><i class="bi bi-journal-text me-2"></i>View Exams</a></li>
+          <li class="nav-item"><a class="nav-link" href="result.html"><i class="bi bi-bar-chart-line-fill me-2"></i>View Result</a></li>
+          <li class="nav-item"><a class="nav-link" href="manage_student.html"><i class="bi bi-person-lines-fill me-2"></i>Manage Student</a></li>
+          <li class="nav-item"><a class="nav-link" href="manage_teacher.html"><i class="bi bi-person-workspace me-2"></i>Manage Teacher</a></li>
+          <li class="nav-item"><a class="nav-link" href="admin_profile.php"><i class="bi bi-person-circle me-2"></i>Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="login.html"><i class="bi bi-box-arrow-right me-2"></i>Log Out</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+
+
+  <!-- Main Content -->
+  <div class="content mt-4">
+    <div class="container"> 
+      <div class="row mb-4">
+        <div class="col-md-5">
+          <div class="card stat-box mb-3" id="studentCard">
+            <a href="manage_student.html" class="text-decoration-none text-white">
+              <div class="card-body">
+                <h5 class="card-title stat-title">Total Students</h5>
+                <p class="card-text stat-value fs-4" id="totalStudents">Loading...</p>
+              </div>
+            </a>
+          </div>
+        </div>
+        <div class="col-md-5">
+          <div class="card stat-box mb-3" id="teacherCard">
+            <a href="manage_teacher.html" class="text-decoration-none text-white">
+              <div class="card-body">
+                <h5 class="card-title stat-title">Total Teachers</h5>
+                <p class="card-text stat-value fs-4" id="totalTeachers">Loading...</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Line Chart Card -->
+      <div class="row justify-content-start">
+        <div class="col-lg-10 col-md-8">
+          <div class="card stat-box chart-card">
+            <div class="card-body">
+              <h5 class="card-title stat-title">Cumulative Students vs Teachers Over Time</h5>
+              <div class="chart-container">
+                <canvas id="userLineChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div> <!-- end container -->
+  </div>
+
+  <!-- Bootstrap & Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // Define your chart colors here
+    const studentColor = "#90ee90";
+    const teacherColor = "#dda0dd";
+
+    // Set stat card colors to match chart
+    document.getElementById('studentCard').style.backgroundColor = studentColor;
+    document.getElementById('studentCard').style.color = 'white';
+    document.getElementById('teacherCard').style.backgroundColor = teacherColor;
+    document.getElementById('teacherCard').style.color = 'white';
+
+    fetch('get_user_counts.php')
+      .then(response => response.json())
+      .then(data => {
+        if(data.error){
+          console.error("Error fetching data:", data.error);
+          return;
+        }
+
+        if(!data.length) {
+          document.getElementById('totalStudents').innerText = 0;
+          document.getElementById('totalTeachers').innerText = 0;
+          return;
+        }
+
+        const dates = [...new Set(data.map(item => item.date))].sort();
+
+        let studentTotal = 0;
+        let teacherTotal = 0;
+
+        const studentCounts = dates.map(date => {
+          const daily = data
+            .filter(d => d.date === date && d.role.toLowerCase() === 'student')
+            .reduce((sum, d) => sum + parseInt(d.count), 0);
+          studentTotal += daily;
+          return studentTotal;
+        });
+
+        const teacherCounts = dates.map(date => {
+          const daily = data
+            .filter(d => d.date === date && d.role.toLowerCase() === 'teacher')
+            .reduce((sum, d) => sum + parseInt(d.count), 0);
+          teacherTotal += daily;
+          return teacherTotal;
+        });
+
+        document.getElementById('totalStudents').innerText = studentTotal;
+        document.getElementById('totalTeachers').innerText = teacherTotal;
+
+        const ctx = document.getElementById('userLineChart').getContext('2d');
+        new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: dates,
+            datasets: [
+              {
+                label: 'Students',
+                data: studentCounts,
+                borderColor: studentColor,
+                backgroundColor: 'rgba(0,128,0,0.2)', // semi-transparent fill
+                tension: 0.3
+              },
+              {
+                label: 'Teachers',
+                data: teacherCounts,
+                borderColor: teacherColor,
+                backgroundColor: 'rgba(128,0,128,0.2)',
+                tension: 0.3
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'top' } },
+            scales: {
+              y: { 
+                beginAtZero: true, 
+                title: { display: true, text: 'Total Count' },
+                ticks: { precision: 0 }
+              },
+              x: { title: { display: true, text: 'Date' } }
+            }
+          }
+        });
+      })
+      .catch(error => console.error("Fetch error:", error));
+  </script>
+</body>
+</html>

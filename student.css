@@ -1,0 +1,27 @@
+/* Navbar */
+.navbar {
+  background-color: #2184e8;
+}
+
+/* Cards */
+.stat-box {
+  border-radius: 15px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+}
+
+/* Card text */
+.stat-box .card-text {
+  font-weight: bold;
+}
+
+/* Chart container */
+.chart-container {
+  height: 350px;
+}
+
+/* Active navbar link */
+.navbar-nav .nav-link.active {
+  font-weight: bold;
+  color: #f1c40f !important;
+}
+

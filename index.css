@@ -1,0 +1,72 @@
+body {
+  margin: 0;
+  padding: 0;
+  font-family:'Times New Roman', Times, serif;
+  background-image: url('bg.jpg');
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  backdrop-filter: blur(3px);
+}
+
+
+.signup-container {
+  background: rgb(242, 225, 225);
+  padding: 30px;
+  border-radius: 12px;
+  width: 100%;
+  max-width: 400px;
+}
+
+.signup-container h2 {
+  text-align: center;
+  margin-bottom: 20px;
+  color: #333;
+}
+
+.signup-container label {
+  display: block;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.signup-container input {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 20px;
+}
+
+.signup-container button {
+  width: 100%;
+  padding: 10px;
+  background-color: #876988;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.signup-container button:hover {
+  background-color: #711b78;
+}
+
+.signup-container select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border: 1px solid #211f1f;
+  background-color: rgb(236, 219, 219);
+  border-radius: 8px;
+  font-size: 15px;
+}
+
+#back{
+  color: rgb(226, 175, 113);
+
+}

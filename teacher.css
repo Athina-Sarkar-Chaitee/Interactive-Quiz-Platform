@@ -1,0 +1,35 @@
+body {
+  overflow-x: hidden;
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 15px;
+}
+
+.stat-box {
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+  transition: 0.2s ease-in-out;
+}
+
+.stat-box:hover {
+  transform: scale(1.03);
+}
+
+.chart-container {
+  height: 350px;
+}
+
+.navbar {
+  z-index: 1000;
+  background-color: rgb(31, 223, 229);
+
+}
+
+.nav-link   {
+    color: black;
+    font-size: 20px;
+
+}

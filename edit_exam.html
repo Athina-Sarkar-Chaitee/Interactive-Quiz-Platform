@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Edit Exam - Admin Panel</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body class="p-4">
+
+  <div class="container">
+    <h2 class="mb-4">Edit Exam</h2>
+    <form id="editExamForm">
+      <input type="hidden" name="exam_id" id="exam_id" />
+
+      <div class="mb-3">
+        <label for="title" class="form-label">Exam Title</label>
+        <input type="text" id="title" name="title" class="form-control" required />
+      </div>
+
+      <div class="mb-3">
+        <label for="duration_minutes" class="form-label">Duration (minutes)</label>
+        <input type="number" id="duration_minutes" name="duration_minutes" class="form-control" required />
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Exam</button>
+      <a href="view_exam.html" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+  </div>
+
+  <script>
+    // Get exam ID from URL
+    const params = new URLSearchParams(window.location.search);
+    const examId = params.get('exam_id');
+
+    // Fetch existing exam data
+    fetch(`exam_action.php?action=fetch&exam_id=${examId}`)
+      .then(res => res.json())
+      .then(data => {
+        if(data.success) {
+          document.getElementById('exam_id').value = data.exam.exam_id;
+          document.getElementById('title').value = data.exam.title;
+          document.getElementById('duration_minutes').value = data.exam.duration_minutes;
+        } else {
+          alert('Error: ' + data.message);
+          window.location.href = 'view_exam.html';
+        }
+      });
+
+    // Handle form submission
+    document.getElementById('editExamForm').addEventListener('submit', function(e){
+      e.preventDefault();
+      const formData = new FormData(this);
+
+      fetch('exam_action.php?action=edit', {
+        method: 'POST',
+        body: formData
+      })
+      .then(res => res.json())
+      .then(data => {
+        if(data.success){
+          alert('Exam updated successfully!');
+          window.location.href = 'view_exam.html';
+        } else {
+          alert('Error: ' + data.message);
+        }
+      });
+    });
+  </script>
+
+</body>
+</html>

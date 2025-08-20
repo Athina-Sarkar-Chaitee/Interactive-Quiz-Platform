@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>View Questions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <style>
+    .correct-answer { background-color: #d4edda; font-weight: bold; }
+  </style>
+</head>
+<body class="p-4">
+  <h2 id="exam-title" class="mb-4">Questions</h2>
+  <div id="question-list" class="mb-4">
+    <!-- Questions will load here -->
+  </div>
+  <a href="view_exam.html" class="btn btn-secondary">Return to All Exam Page</a>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const examId = params.get('exam_id');
+
+    function loadQuestions() {
+      fetch(`view_question.php?exam_id=${examId}`)
+        .then(res => res.json())
+        .then(data => {
+          document.getElementById('exam-title').textContent = `Questions for: ${data.exam_title}`;
+          const container = document.getElementById('question-list');
+          container.innerHTML = '';
+          data.questions.forEach((q, index) => {
+            container.innerHTML += `
+              <div class="card mb-3">
+                <div class="card-body">
+                  <h5>Q${index + 1}: ${q.question_text}</h5>
+                  <ul class="list-group mt-2">
+                    <li class="list-group-item ${q.correct_option === 'A' ? 'correct-answer' : ''}">A. ${q.option_a}</li>
+                    <li class="list-group-item ${q.correct_option === 'B' ? 'correct-answer' : ''}">B. ${q.option_b}</li>
+                    <li class="list-group-item ${q.correct_option === 'C' ? 'correct-answer' : ''}">C. ${q.option_c}</li>
+                    <li class="list-group-item ${q.correct_option === 'D' ? 'correct-answer' : ''}">D. ${q.option_d}</li>
+                  </ul>
+                </div>
+              </div>
+            `;
+          });
+        });
+    }
+
+    loadQuestions();
+  </script>
+</body>
+</html>
